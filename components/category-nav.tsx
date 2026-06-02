@@ -15,7 +15,7 @@ export function CategoryNav({
   const filters: Filter[] = ["All", ...CATEGORIES];
 
   return (
-    <div className="sticky top-0 z-20 -mx-4 border-b border-white/[0.06] bg-bg/80 px-4 py-3 backdrop-blur-md">
+    <div className="sticky top-14 z-20 -mx-4 border-b border-white/[0.06] bg-bg/80 px-4 py-3 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap gap-2">
         {filters.map((f) => (
           <button

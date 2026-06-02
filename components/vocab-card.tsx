@@ -14,12 +14,13 @@ export const VocabCard = forwardRef<HTMLDivElement, { term: VocabTerm }>(
     return (
     <motion.div
       ref={ref}
+      id={term.id}
       layout
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 350, damping: 30 }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-panel transition-colors hover:border-accent/40"
+      className="group flex scroll-mt-32 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-panel transition-colors hover:border-accent/40 target:border-accent target:ring-2 target:ring-accent/40"
     >
       {/* Preview stage */}
       <div className="stage-grid relative grid min-h-[180px] place-items-center overflow-hidden border-b border-white/[0.06] p-6">
@@ -39,12 +40,11 @@ export const VocabCard = forwardRef<HTMLDivElement, { term: VocabTerm }>(
             {!term.interactive && (
               <button
                 onClick={() => setReplayKey((k) => k + 1)}
-                title="Replay"
+                title="Play"
                 className="grid h-7 w-7 place-items-center rounded-md bg-white/5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-zinc-100"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <path d="M3 3v5h5" />
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.79-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z" />
                 </svg>
               </button>
             )}

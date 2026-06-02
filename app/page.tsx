@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <main className="min-h-screen px-4 pb-32">
       {/* Hero */}
-      <header className="mx-auto max-w-6xl pb-10 pt-20 text-center sm:pt-28">
+      <header className="mx-auto max-w-6xl pb-10 pt-16 text-center sm:pt-20">
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
