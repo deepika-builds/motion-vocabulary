@@ -20,7 +20,7 @@ export const CATEGORIES = [
   "Scroll",
   "Gestures",
   "Ambient",
-  "Effects",
+  "Polish & Effects",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
@@ -92,17 +92,6 @@ export const VOCABULARY: VocabTerm[] = [
     code: `<AnimatePresence>
   {show && <motion.div initial={{ scale: 0.5, opacity: 0 }}
     animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} />}
-</AnimatePresence>`,
-  },
-  {
-    id: "crossfade",
-    name: "Crossfade",
-    category: "Enter/Exit",
-    definition: "One element fades out as another fades in, in the same spot.",
-    Demo: EE.CrossfadeDemo,
-    interactive: true,
-    code: `<AnimatePresence>
-  <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
 </AnimatePresence>`,
   },
 
@@ -351,7 +340,7 @@ animate={{ x: target.x, y: target.y }} transition={{ type: "spring" }}`,
   },
   {
     id: "tilt-3d",
-    name: "3D tilt",
+    name: "3D tilt / Flip",
     category: "Transforms",
     definition: "Rotate in 3D space (rotateX / rotateY) under a perspective to add depth.",
     Demo: TR.Tilt3DDemo,
@@ -437,6 +426,23 @@ initial={{ scale: 0.6 }} animate={{ scale: 1 }}`,
   enter: (d) => ({ x: d > 0 ? 160 : -160 }),
   exit:  (d) => ({ x: d > 0 ? -160 : 160 }),
 }}`,
+  },
+  {
+    id: "crossfade",
+    name: "Crossfade",
+    category: "Transitions",
+    definition: "One element fades out as another fades in, in the same spot.",
+    Demo: EE.CrossfadeDemo,
+    interactive: true,
+    code: `<AnimatePresence>
+  <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+</AnimatePresence>`,
+  },
+  {
+    id: "continuity",
+    name: "Continuity transition",
+    category: "Transitions",
+    definition: "A change that keeps the user oriented by visually connecting before and after.",
   },
 
   // ── Scroll ────────────────────────────────────────────────────
@@ -648,7 +654,7 @@ animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "li
   {
     id: "blur",
     name: "Blur",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "A blur filter used to soften an element or mask tiny imperfections.",
     Demo: FX.BlurDemo,
     interactive: true,
@@ -657,7 +663,7 @@ animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "li
   {
     id: "clip-path",
     name: "Clip-path",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "Clipping an element to a shape, used for reveals, masks, and before/after sliders.",
     Demo: FX.ClipPathDemo,
     interactive: true,
@@ -666,7 +672,7 @@ animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "li
   {
     id: "mask",
     name: "Mask",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "Revealing parts of an element using a shape or gradient — like clip-path, but with soft edges.",
     Demo: FX.MaskDemo,
     interactive: true,
@@ -675,7 +681,7 @@ animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "li
   {
     id: "before-after",
     name: "Before / after slider",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "A draggable divider that wipes between two overlaid images to compare them.",
     Demo: FX.BeforeAfterDemo,
     interactive: true,
@@ -685,7 +691,7 @@ animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "li
   {
     id: "line-drawing",
     name: "Line drawing",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "An SVG path that draws itself in, like an invisible pen tracing it.",
     Demo: FX.LineDrawingDemo,
     interactive: true,
@@ -694,7 +700,7 @@ animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "li
   {
     id: "text-morph",
     name: "Text morph",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "Text that animates character by character when it changes.",
     Demo: FX.TextMorphDemo,
     interactive: true,
@@ -705,7 +711,7 @@ animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "li
   {
     id: "typewriter",
     name: "Typewriter",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "Text appearing one character at a time, as if being typed.",
     Demo: AM.TypewriterDemo,
     interactive: true,
@@ -715,7 +721,7 @@ return <p>{full.slice(0, n)}<Caret /></p>;`,
   {
     id: "number-ticker",
     name: "Number ticker",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "Digits rolling or counting up to a value.",
     Demo: AM.NumberTickerDemo,
     interactive: true,
@@ -725,7 +731,7 @@ animate(count, 2847, { duration: 2, ease: [0.16, 1, 0.3, 1] });`,
   {
     id: "tabular-numbers",
     name: "Tabular numbers",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "Fixed-width digits so numbers don't shift around as they change.",
     Demo: FX.TabularNumbersDemo,
     interactive: true,
@@ -734,7 +740,7 @@ animate(count, 2847, { duration: 2, ease: [0.16, 1, 0.3, 1] });`,
   {
     id: "skeleton",
     name: "Skeleton / Shimmer",
-    category: "Effects",
+    category: "Polish & Effects",
     definition: "A placeholder with a moving sheen shown while content loads.",
     Demo: AM.SkeletonDemo,
     interactive: true,
@@ -755,8 +761,6 @@ export const GLOSSARY: { group: string; terms: { name: string; definition: strin
       { name: "Compositing", definition: "Letting the GPU move or fade an element on its own layer without redoing layout or paint." },
       { name: "will-change", definition: "A CSS hint that an element is about to animate, so the browser can promote it ahead of time." },
       { name: "Layout thrashing", definition: "Animating width, height, top, or left forces the browser to recalculate layout repeatedly." },
-      { name: "Hardware acceleration", definition: "Animating transform and opacity lets the GPU keep motion smooth." },
-      { name: "Reduced motion", definition: "Respecting prefers-reduced-motion by toning down or removing motion." },
     ],
   },
   {
@@ -769,7 +773,8 @@ export const GLOSSARY: { group: string; terms: { name: string; definition: strin
       { name: "Perceived performance", definition: "The right animation makes an interface feel faster, even when it isn't." },
       { name: "Frequency of use", definition: "The more often a user sees an animation, the shorter and subtler it should be." },
       { name: "Spatial consistency", definition: "Animate so an element keeps its identity and position across states." },
-      { name: "Continuity transition", definition: "A change that keeps the user oriented by visually connecting before and after." },
+      { name: "Hardware acceleration", definition: "Animating transform and opacity lets the GPU keep motion smooth." },
+      { name: "Reduced motion", definition: "Respecting prefers-reduced-motion by toning down or removing motion." },
     ],
   },
 ];
