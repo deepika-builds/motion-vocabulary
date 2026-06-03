@@ -170,10 +170,12 @@ function StatCard({ stat, loaded }: { stat: (typeof STATS)[number]; loaded: bool
 }
 
 function AreaChart({ loaded }: { loaded: boolean }) {
-  const line = "M0,70 C30,60 50,30 80,38 C110,46 140,18 180,26 C220,33 250,12 300,20";
-  const area = `${line} L300,90 L0,90 Z`;
+  // Smooth, mostly-rising curve. `S` joints reflect the previous control
+  // point, so every segment connects tangentially — no kinks or breaks.
+  const line = "M0,78 C40,74 64,60 100,58 S168,60 200,46 S272,26 300,26";
+  const area = `${line} L300,100 L0,100 Z`;
   return (
-    <svg viewBox="0 0 300 90" preserveAspectRatio="none" className="h-24 w-full">
+    <svg viewBox="0 0 300 100" preserveAspectRatio="none" className="h-24 w-full">
       <defs>
         <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#8b7cf6" stopOpacity="0.35" />
