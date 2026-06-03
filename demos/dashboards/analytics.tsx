@@ -129,8 +129,8 @@ export function AnalyticsDashboard({ annotate }: { annotate: boolean }) {
             </div>
 
             {/* Bars */}
-            <div className="relative mt-3 flex items-end gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-4">
-              {[40, 65, 35, 80, 55, 70, 48].map((h, i) => (
+            <div className="relative mt-3 flex h-44 items-end gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+              {[78, 120, 64, 150, 100, 132, 88].map((h, i) => (
                 <motion.div
                   key={i}
                   className="flex-1 rounded-t bg-gradient-to-t from-accent/70 to-accent-soft"
@@ -174,36 +174,30 @@ function AreaChart({ loaded }: { loaded: boolean }) {
   // point, so every segment connects tangentially — no kinks or breaks.
   const line = "M0,78 C40,74 64,60 100,58 S168,60 200,46 S272,26 300,26";
   const area = `${line} L300,100 L0,100 Z`;
+  // Reveal with a left→right clip wipe instead of animating pathLength.
+  // pathLength uses a dash pattern, which renders broken segments when the
+  // path is non-uniformly stretched (preserveAspectRatio="none").
   return (
-    <svg viewBox="0 0 300 100" preserveAspectRatio="none" className="h-24 w-full">
-      <defs>
-        <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8b7cf6" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#8b7cf6" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="line-stroke" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#8b7cf6" />
-          <stop offset="100%" stopColor="#a99bff" />
-        </linearGradient>
-      </defs>
-      <motion.path
-        d={area}
-        fill="url(#area-fill)"
-        initial={{ opacity: 0 }}
-        animate={loaded ? { opacity: 1 } : {}}
-        transition={{ duration: 0.8, delay: 0.6 }}
-      />
-      <motion.path
-        d={line}
-        fill="none"
-        stroke="url(#line-stroke)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        initial={{ pathLength: 0 }}
-        animate={loaded ? { pathLength: 1 } : {}}
-        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
+    <motion.div
+      className="h-28 w-full"
+      initial={{ clipPath: "inset(0 100% 0 0)" }}
+      animate={loaded ? { clipPath: "inset(0 0% 0 0)" } : {}}
+      transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <svg viewBox="0 0 300 100" preserveAspectRatio="none" className="h-full w-full">
+        <defs>
+          <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#8b7cf6" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#8b7cf6" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="line-stroke" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#8b7cf6" />
+            <stop offset="100%" stopColor="#a99bff" />
+          </linearGradient>
+        </defs>
+        <path d={area} fill="url(#area-fill)" />
+        <path d={line} fill="none" stroke="url(#line-stroke)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </motion.div>
   );
 }

@@ -76,12 +76,15 @@ export function MusicDashboard({ annotate }: { annotate: boolean }) {
 
       {/* Now-playing bar */}
       <div className="relative flex items-center gap-3 border-t border-white/[0.08] bg-[#161619] px-4 py-3">
-        <motion.div
-          layoutId="np-art"
-          className={`h-11 w-11 shrink-0 rounded-lg bg-gradient-to-br ${current.art}`}
-          animate={{ y: [0, -3, 0] }}
-          transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-        />
+        {/* layoutId on the OUTER wrapper; float on the INNER element so the
+            morph (layout transform) and the float (y transform) don't collide. */}
+        <motion.div layoutId="np-art" className="h-11 w-11 shrink-0">
+          <motion.div
+            className={`h-full w-full rounded-lg bg-gradient-to-br ${current.art}`}
+            animate={{ y: [0, -3, 0] }}
+            transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </motion.div>
         {annotate && <Anno termId="float" label="Float" style={{ top: -14, left: 4 }} />}
 
         {/* Title marquee */}
@@ -154,12 +157,15 @@ export function MusicDashboard({ annotate }: { annotate: boolean }) {
         </button>
 
         {/* Expand */}
-        <button
-          onClick={() => setExpanded(true)}
-          className="grid h-9 w-9 place-items-center rounded-md text-zinc-500 hover:bg-white/10 hover:text-zinc-200"
-        >
-          ⤢
-        </button>
+        <div className="relative">
+          <button
+            onClick={() => setExpanded(true)}
+            className="grid h-9 w-9 place-items-center rounded-md text-zinc-500 hover:bg-white/10 hover:text-zinc-200"
+          >
+            ⤢
+          </button>
+          {annotate && <Anno termId="morph" label="Morph — tap ⤢" style={{ top: -16, right: 0 }} align="right" />}
+        </div>
       </div>
 
       {/* Expanded now-playing (morph) */}
@@ -172,13 +178,15 @@ export function MusicDashboard({ annotate }: { annotate: boolean }) {
             exit={{ opacity: 0 }}
             onClick={() => setExpanded(false)}
           >
-            <motion.div layoutId="np-art" className={`h-40 w-40 rounded-2xl bg-gradient-to-br ${current.art} shadow-2xl`} />
+            <motion.div layoutId="np-art" className="h-40 w-40" onClick={(e) => e.stopPropagation()}>
+              <div className={`h-full w-full rounded-2xl bg-gradient-to-br ${current.art} shadow-2xl`} />
+            </motion.div>
             <div className="text-center">
               <p className="text-lg font-semibold text-white">{current.title}</p>
               <p className="text-sm text-zinc-400">{current.artist}</p>
             </div>
-            <p className="font-mono text-[10px] text-zinc-500">tap to collapse</p>
-            {annotate && <Anno termId="morph" label="Morph / shared element" style={{ top: 40, left: "50%" }} />}
+            <p className="font-mono text-[10px] text-zinc-500">tap outside to collapse</p>
+            {annotate && <Anno termId="morph" label="Shared element" style={{ top: 30, left: "52%" }} />}
           </motion.div>
         )}
       </AnimatePresence>
