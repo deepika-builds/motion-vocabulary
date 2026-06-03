@@ -209,7 +209,9 @@ function Scrubber({ annotate }: { annotate: boolean }) {
           dragElastic={0}
           dragMomentum={false}
           style={{ x }}
-          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full bg-white shadow active:cursor-grabbing"
+          // Centered with negative margins, not translate — Framer's drag
+          // writes `transform` directly and would override Tailwind translate.
+          className="absolute left-0 top-1/2 -ml-1.5 -mt-1.5 h-3 w-3 cursor-grab rounded-full bg-white shadow active:cursor-grabbing"
         />
       </div>
       <span className="ml-2 font-mono text-[9px] text-zinc-500">3:02</span>
