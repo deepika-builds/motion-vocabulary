@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
 const chip =
   "h-16 w-16 rounded-2xl bg-gradient-to-br from-accent to-accent-soft shadow-lg shadow-accent/30";
@@ -60,6 +61,55 @@ export function RevealDemo() {
       >
         Revealed
       </motion.div>
+    </div>
+  );
+}
+
+export function EnterExitDemo() {
+  const [show, setShow] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setShow((s) => !s), show ? 1500 : 650);
+    return () => clearTimeout(t);
+  }, [show]);
+  return (
+    <div className="grid h-16 place-items-center">
+      <AnimatePresence mode="wait">
+        {show && (
+          <motion.div
+            key="ee"
+            className={chip}
+            initial={{ opacity: 0, scale: 0.5, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.5, y: -10 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function CrossfadeDemo() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((v) => (v + 1) % 2), 1600);
+    return () => clearInterval(t);
+  }, []);
+  const looks = ["from-accent to-accent-soft", "from-pink-500 to-rose-400"];
+  return (
+    <div className="relative h-16 w-40">
+      <AnimatePresence>
+        <motion.div
+          key={i}
+          className={`absolute inset-0 grid place-items-center rounded-2xl bg-gradient-to-br ${looks[i]} text-sm font-semibold text-white`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: "easeInOut" }}
+        >
+          {i === 0 ? "Before" : "After"}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

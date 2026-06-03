@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import type { Transition } from "framer-motion";
 
 export function SpringDemo() {
   const [on, setOn] = useState(false);
@@ -76,16 +77,12 @@ export function BounceDemo() {
 
 export function InterruptibleDemo() {
   const [target, setTarget] = useState({ x: 0, y: 0 });
-
   return (
     <div
       className="relative h-full min-h-[120px] w-full cursor-crosshair"
       onClick={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        setTarget({
-          x: e.clientX - rect.left - 24,
-          y: e.clientY - rect.top - 24,
-        });
+        setTarget({ x: e.clientX - rect.left - 24, y: e.clientY - rect.top - 24 });
       }}
     >
       <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 font-mono text-[10px] text-zinc-500">
@@ -99,3 +96,68 @@ export function InterruptibleDemo() {
     </div>
   );
 }
+
+/** Two chips toggled together so you can compare one spring parameter. */
+function ParamCompare({
+  low,
+  high,
+  lowLabel,
+  highLabel,
+}: {
+  low: Transition;
+  high: Transition;
+  lowLabel: string;
+  highLabel: string;
+}) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setOn((v) => !v), 1500);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="flex w-full max-w-[240px] flex-col gap-3">
+      {[
+        { cfg: low, label: lowLabel, color: "from-accent to-accent-soft" },
+        { cfg: high, label: highLabel, color: "from-pink-500 to-rose-400" },
+      ].map((row, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <span className="w-14 shrink-0 text-right font-mono text-[9px] text-zinc-500">{row.label}</span>
+          <div className="relative h-8 w-[150px] rounded-lg border border-white/10 bg-white/5">
+            <motion.div
+              className={`absolute left-1 top-1 h-6 w-6 rounded-md bg-gradient-to-br ${row.color}`}
+              animate={{ x: on ? 118 : 0 }}
+              transition={row.cfg}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export const StiffnessDemo = () => (
+  <ParamCompare
+    low={{ type: "spring", stiffness: 80, damping: 12 }}
+    high={{ type: "spring", stiffness: 600, damping: 18 }}
+    lowLabel="low"
+    highLabel="high"
+  />
+);
+
+export const DampingDemo = () => (
+  <ParamCompare
+    low={{ type: "spring", stiffness: 300, damping: 5 }}
+    high={{ type: "spring", stiffness: 300, damping: 30 }}
+    lowLabel="low (bouncy)"
+    highLabel="high"
+  />
+);
+
+export const MassDemo = () => (
+  <ParamCompare
+    low={{ type: "spring", stiffness: 300, damping: 14, mass: 0.5 }}
+    high={{ type: "spring", stiffness: 300, damping: 14, mass: 3 }}
+    lowLabel="light"
+    highLabel="heavy"
+  />
+);

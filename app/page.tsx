@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { VOCABULARY } from "@/lib/vocabulary";
+import { VOCABULARY, GLOSSARY } from "@/lib/vocabulary";
 import { VocabCard } from "@/components/vocab-card";
 import { CategoryNav, type Filter } from "@/components/category-nav";
 import { Glossary } from "@/components/glossary";
@@ -14,6 +14,9 @@ export default function Home() {
     () => (filter === "All" ? VOCABULARY : VOCABULARY.filter((t) => t.category === filter)),
     [filter],
   );
+
+  const demoCount = VOCABULARY.filter((t) => t.Demo).length;
+  const totalTerms = VOCABULARY.length + GLOSSARY.reduce((n, g) => n + g.terms.length, 0);
 
   return (
     <main className="min-h-screen px-4 pb-32">
@@ -41,8 +44,8 @@ export default function Home() {
           transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-zinc-400"
         >
-          Every term in UI animation — shown, not just told. Play with a live demo,
-          read the definition, and peek at the exact code behind each one.
+          Every term in UI animation — shown as a live demo where it moves,
+          defined where it&apos;s a concept, with the code behind each one.
         </motion.p>
         <motion.p
           initial={{ opacity: 0 }}
@@ -82,7 +85,7 @@ export default function Home() {
       <Glossary />
 
       <footer className="mx-auto mt-24 max-w-6xl border-t border-white/[0.06] pt-8 text-center text-xs text-zinc-600">
-        {VOCABULARY.length} live demos · a representation of the animations.dev vocabulary
+        {totalTerms} terms · {demoCount} live demos · a representation of the animations.dev vocabulary
       </footer>
     </main>
   );

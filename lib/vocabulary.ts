@@ -1,12 +1,14 @@
 import type { ComponentType } from "react";
-import * as EnterExit from "@/demos/enter-exit";
-import * as Timing from "@/demos/timing";
-import * as Easing from "@/demos/easing";
-import * as Spring from "@/demos/spring";
-import * as Transforms from "@/demos/transforms";
-import * as Transitions from "@/demos/transitions";
-import * as Gestures from "@/demos/gestures";
-import * as Ambient from "@/demos/ambient";
+import * as EE from "@/demos/enter-exit";
+import * as TI from "@/demos/timing";
+import * as EA from "@/demos/easing";
+import * as SP from "@/demos/spring";
+import * as TR from "@/demos/transforms";
+import * as TN from "@/demos/transitions";
+import * as SC from "@/demos/scroll";
+import * as GE from "@/demos/gestures";
+import * as AM from "@/demos/ambient";
+import * as FX from "@/demos/effects";
 
 export const CATEGORIES = [
   "Enter/Exit",
@@ -15,8 +17,10 @@ export const CATEGORIES = [
   "Spring",
   "Transforms",
   "Transitions",
+  "Scroll",
   "Gestures",
   "Ambient",
+  "Effects",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
@@ -26,9 +30,11 @@ export interface VocabTerm {
   name: string;
   category: Category;
   definition: string;
-  Demo: ComponentType;
-  code: string;
-  /** Interactive demos invite the user to play instead of offering a replay. */
+  /** Live demo. Omit for abstract "concept" terms shown as definition-only cards. */
+  Demo?: ComponentType;
+  /** Code snippet for the Code tab. Omit to hide the toggle. */
+  code?: string;
+  /** Interactive/looping demos invite the user to play instead of offering a replay. */
   interactive?: boolean;
 }
 
@@ -39,60 +45,65 @@ export const VOCABULARY: VocabTerm[] = [
     name: "Fade",
     category: "Enter/Exit",
     definition: "An element appears or disappears by changing opacity.",
-    Demo: EnterExit.FadeDemo,
-    code: `<motion.div
-  initial={{ opacity: 0 }}
-  animate={{ opacity: 1 }}
-  transition={{ duration: 0.6, ease: "easeOut" }}
-/>`,
+    Demo: EE.FadeDemo,
+    code: `<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+  transition={{ duration: 0.6, ease: "easeOut" }} />`,
   },
   {
     id: "slide",
     name: "Slide in",
     category: "Enter/Exit",
-    definition: "An element enters by sliding in from off to its place.",
-    Demo: EnterExit.SlideDemo,
-    code: `<motion.div
-  initial={{ opacity: 0, x: -60 }}
-  animate={{ opacity: 1, x: 0 }}
-  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-/>`,
+    definition: "An element enters by sliding in from off-screen.",
+    Demo: EE.SlideDemo,
+    code: `<motion.div initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }}
+  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} />`,
   },
   {
     id: "scale-in",
     name: "Scale in",
     category: "Enter/Exit",
-    definition: "An element grows from smaller to full size, paired with a fade.",
-    Demo: EnterExit.ScaleInDemo,
-    code: `<motion.div
-  initial={{ opacity: 0, scale: 0.6 }}
-  animate={{ opacity: 1, scale: 1 }}
-  transition={{ duration: 0.5, ease: "easeOut" }}
-/>`,
+    definition: "An element grows from smaller to full size, often paired with a fade.",
+    Demo: EE.ScaleInDemo,
+    code: `<motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} />`,
   },
   {
     id: "pop-in",
     name: "Pop in",
     category: "Enter/Exit",
-    definition: "An element appears with a slight overshoot, bouncing into place.",
-    Demo: EnterExit.PopInDemo,
-    code: `<motion.div
-  initial={{ opacity: 0, scale: 0.3 }}
-  animate={{ opacity: 1, scale: 1 }}
-  transition={{ type: "spring", stiffness: 500, damping: 12 }}
-/>`,
+    definition: "An element appears with a slight overshoot, like it bounces into place.",
+    Demo: EE.PopInDemo,
+    code: `transition={{ type: "spring", stiffness: 500, damping: 12 }}`,
   },
   {
     id: "reveal",
     name: "Reveal",
     category: "Enter/Exit",
-    definition: "Content is uncovered gradually by animating a clip-path.",
-    Demo: EnterExit.RevealDemo,
-    code: `<motion.div
-  initial={{ clipPath: "inset(0 100% 0 0)" }}
-  animate={{ clipPath: "inset(0 0% 0 0)" }}
-  transition={{ duration: 0.7, ease: [0.65, 0, 0.35, 1] }}
-/>`,
+    definition: "Content is uncovered gradually, often by animating a clip-path or mask.",
+    Demo: EE.RevealDemo,
+    code: `initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }}`,
+  },
+  {
+    id: "enter-exit",
+    name: "Enter / Exit",
+    category: "Enter/Exit",
+    definition: "The animation an element plays when it's added to or removed from the screen.",
+    Demo: EE.EnterExitDemo,
+    interactive: true,
+    code: `<AnimatePresence>
+  {show && <motion.div initial={{ scale: 0.5, opacity: 0 }}
+    animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} />}
+</AnimatePresence>`,
+  },
+  {
+    id: "crossfade",
+    name: "Crossfade",
+    category: "Enter/Exit",
+    definition: "One element fades out as another fades in, in the same spot.",
+    Demo: EE.CrossfadeDemo,
+    interactive: true,
+    code: `<AnimatePresence>
+  <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+</AnimatePresence>`,
   },
 
   // ── Timing ────────────────────────────────────────────────────
@@ -101,72 +112,130 @@ export const VOCABULARY: VocabTerm[] = [
     name: "Stagger",
     category: "Timing",
     definition: "Animate several items one after another with a small delay between each.",
-    Demo: Timing.StaggerDemo,
-    code: `<motion.div
-  initial="hidden"
-  animate="show"
-  variants={{ show: { transition: { staggerChildren: 0.12 } } }}
->
-  {items.map((i) => (
-    <motion.div key={i} variants={{
-      hidden: { opacity: 0, y: 20 },
-      show:   { opacity: 1, y: 0 },
-    }} />
-  ))}
-</motion.div>`,
+    Demo: TI.StaggerDemo,
+    code: `variants={{ show: { transition: { staggerChildren: 0.12 } } }}`,
   },
   {
     id: "orchestration",
     name: "Orchestration",
     category: "Timing",
     definition: "Deliberately timing multiple animations so they feel like one coordinated motion.",
-    Demo: Timing.OrchestrationDemo,
-    code: `// Parent delays then staggers its children
-variants={{
-  show: { transition: { delayChildren: 0.25, staggerChildren: 0.1 } },
-}}`,
+    Demo: TI.OrchestrationDemo,
+    code: `variants={{ show: { transition: { delayChildren: 0.25, staggerChildren: 0.1 } } }}`,
   },
   {
-    id: "duration-delay",
-    name: "Duration vs Delay",
+    id: "duration",
+    name: "Duration",
     category: "Timing",
-    definition: "Duration is how long an animation takes; delay is the wait before it starts.",
-    Demo: Timing.DurationDelayDemo,
-    code: `// delay: waits, then moves
-transition={{ duration: 0.6, delay: 0.6 }}
+    definition: "How long an animation takes.",
+    Demo: TI.DurationDemo,
+    code: `transition={{ duration: 0.4 }}   // vs  transition={{ duration: 1.6 }}`,
+  },
+  {
+    id: "delay",
+    name: "Delay",
+    category: "Timing",
+    definition: "Time before an animation starts.",
+    Demo: TI.DelayDemo,
+    code: `transition={{ duration: 0.6, delay: 0.8 }}`,
+  },
+  {
+    id: "keyframes",
+    name: "Keyframes",
+    category: "Timing",
+    definition: "Defined points in an animation (0%, 50%, 100%) that the browser fills the gaps between.",
+    Demo: TI.KeyframesDemo,
+    interactive: true,
+    code: `animate={{ x: [-60, 0, 60, 0, -60], borderRadius: ["30%", "50%", "30%", "50%", "30%"] }}`,
+  },
+  {
+    id: "interpolation",
+    name: "Interpolation / Tween",
+    category: "Timing",
+    definition: "Generating all the in-between frames between a start and end value, so motion is continuous.",
+  },
+  {
+    id: "fill-mode",
+    name: "Fill mode",
+    category: "Timing",
+    definition: "Whether an element keeps its first or last frame's styles before and after the animation runs.",
+  },
+  {
+    id: "stepped",
+    name: "Stepped animation",
+    category: "Timing",
+    definition: "An animation divided into discrete steps, like a clock's second hand or a countdown.",
+    Demo: TI.SteppedDemo,
+    interactive: true,
+    code: `// advance by a fixed step on a timer (or CSS steps())
+animate={{ rotate: step * 30 }} transition={{ type: "spring", stiffness: 500 }}`,
 
-// duration: moves slowly, no wait
-transition={{ duration: 1.4 }}`,
   },
 
   // ── Easing ────────────────────────────────────────────────────
   {
     id: "easing",
-    name: "Easing curves",
+    name: "Easing",
     category: "Easing",
-    definition: "The rate an animation speeds up or slows down — ease-out is the UI default.",
-    Demo: Easing.EasingDemo,
+    definition: "The rate at which an animation speeds up or slows down.",
+    Demo: EA.EasingDemo,
     interactive: true,
-    code: `const CURVES = {
-  "ease-out":    [0, 0, 0.2, 1],   // starts fast, ends slow (default)
-  "ease-in":     [0.4, 0, 1, 1],   // starts slow, ends fast
-  "ease-in-out": [0.4, 0, 0.2, 1], // slow, fast, slow
-  linear:        "linear",         // constant speed
-};
-
-<motion.div animate={{ x: 224 }} transition={{ ease: CURVES[active] }} />`,
+    code: `// the four standard curves, racing together
+"ease-out": [0,0,.2,1] · "ease-in": [.4,0,1,1] · "ease-in-out": [.4,0,.2,1] · "linear"`,
+  },
+  {
+    id: "ease-out",
+    name: "Ease-out",
+    category: "Easing",
+    definition: "Starts fast, ends slow. The default for most UI and anything responding to the user.",
+    Demo: EA.EaseOutDemo,
+    interactive: true,
+    code: `transition={{ ease: [0, 0, 0.2, 1] }}`,
+  },
+  {
+    id: "ease-in",
+    name: "Ease-in",
+    category: "Easing",
+    definition: "Starts slow, ends fast. Usually avoided for UI; can feel sluggish.",
+    Demo: EA.EaseInDemo,
+    interactive: true,
+    code: `transition={{ ease: [0.4, 0, 1, 1] }}`,
+  },
+  {
+    id: "ease-in-out",
+    name: "Ease-in-out",
+    category: "Easing",
+    definition: "Slow, fast, slow. Good for elements already on screen moving from A to B.",
+    Demo: EA.EaseInOutDemo,
+    interactive: true,
+    code: `transition={{ ease: [0.4, 0, 0.2, 1] }}`,
+  },
+  {
+    id: "linear",
+    name: "Linear",
+    category: "Easing",
+    definition: "Constant speed. Avoid for UI; reserve for spinners or marquees.",
+    Demo: EA.LinearDemo,
+    interactive: true,
+    code: `transition={{ ease: "linear" }}`,
   },
   {
     id: "cubic-bezier",
     name: "Cubic-bezier",
     category: "Easing",
     definition: "A custom easing curve you define for precise control — here, an overshoot.",
-    Demo: Easing.CubicBezierDemo,
-    code: `<motion.div
-  initial={{ y: -36, opacity: 0 }}
-  animate={{ y: 0, opacity: 1 }}
-  transition={{ duration: 0.9, ease: [0.34, 1.56, 0.64, 1] }}
-/>`,
+    Demo: EA.CubicBezierDemo,
+    interactive: true,
+    code: `transition={{ ease: [0.34, 1.56, 0.64, 1] }}`,
+  },
+  {
+    id: "asymmetric-easing",
+    name: "Asymmetric easing",
+    category: "Easing",
+    definition: "A curve that accelerates and decelerates at different rates.",
+    Demo: EA.AsymmetricEasingDemo,
+    interactive: true,
+    code: `transition={{ ease: [0.85, 0, 0.15, 1] }}  // slow build, sharp finish`,
   },
 
   // ── Spring ────────────────────────────────────────────────────
@@ -175,67 +244,149 @@ transition={{ duration: 1.4 }}`,
     name: "Spring",
     category: "Spring",
     definition: "Motion driven by physics — stiffness, damping, mass — instead of a fixed duration.",
-    Demo: Spring.SpringDemo,
+    Demo: SP.SpringDemo,
     interactive: true,
-    code: `<motion.div
-  layout
-  transition={{ type: "spring", stiffness, damping, mass }}
-/>
-// stiffness → snappier · damping → less bounce · mass → heavier`,
+    code: `transition={{ type: "spring", stiffness, damping, mass }}`,
+  },
+  {
+    id: "stiffness",
+    name: "Stiffness / Tension",
+    category: "Spring",
+    definition: "How strongly the spring pulls toward its target. Higher feels snappier.",
+    Demo: SP.StiffnessDemo,
+    interactive: true,
+    code: `{ type: "spring", stiffness: 80 }   // vs  stiffness: 600`,
+  },
+  {
+    id: "damping",
+    name: "Damping",
+    category: "Spring",
+    definition: "How quickly a spring settles. Lower damping means more bounce and oscillation.",
+    Demo: SP.DampingDemo,
+    interactive: true,
+    code: `{ type: "spring", damping: 5 }   // bouncy   vs   damping: 30`,
+  },
+  {
+    id: "mass",
+    name: "Mass",
+    category: "Spring",
+    definition: "How heavy the animated element feels. More mass makes it slower.",
+    Demo: SP.MassDemo,
+    interactive: true,
+    code: `{ type: "spring", mass: 0.5 }   // light   vs   mass: 3`,
   },
   {
     id: "bounce",
     name: "Bounce",
     category: "Spring",
     definition: "A spring that overshoots and settles, adding playfulness.",
-    Demo: Spring.BounceDemo,
-    code: `<motion.div
-  initial={{ y: -50 }}
-  animate={{ y: 0 }}
-  transition={{ type: "spring", stiffness: 400, damping: 8 }}
-/>`,
+    Demo: SP.BounceDemo,
+    code: `transition={{ type: "spring", stiffness: 400, damping: 8 }}`,
   },
   {
     id: "interruptible",
     name: "Interruptible",
     category: "Spring",
     definition: "An animation that can be smoothly redirected mid-flight instead of finishing first.",
-    Demo: Spring.InterruptibleDemo,
+    Demo: SP.InterruptibleDemo,
     interactive: true,
-    code: `// Update the target while it's still moving —
-// the spring carries its current velocity into the new path.
-<motion.div
-  animate={{ x: target.x, y: target.y }}
-  transition={{ type: "spring", stiffness: 120, damping: 14 }}
-/>`,
+    code: `// update the target while moving — the spring carries its velocity
+animate={{ x: target.x, y: target.y }} transition={{ type: "spring" }}`,
+  },
+  {
+    id: "perceptual-duration",
+    name: "Perceptual duration",
+    category: "Spring",
+    definition: "How long a spring feels finished, even though it keeps micro-settling.",
+  },
+  {
+    id: "momentum",
+    name: "Momentum",
+    category: "Spring",
+    definition: "Motion that carries velocity, especially after a drag or interruption.",
+  },
+  {
+    id: "velocity",
+    name: "Velocity",
+    category: "Spring",
+    definition: "How fast and in which direction an element is moving.",
   },
 
   // ── Transforms ────────────────────────────────────────────────
   {
-    id: "transforms",
-    name: "Translate · Scale · Rotate · Skew",
+    id: "translate",
+    name: "Translate",
     category: "Transforms",
-    definition: "The core 2D transforms: move, resize, spin, and slant an element.",
-    Demo: Transforms.TransformsDemo,
-    code: `animate={{ x: [0, 12, 0] }}        // translate
-animate={{ scale: [1, 1.25, 1] }}  // scale
-animate={{ rotate: [0, 90, 0] }}   // rotate
-animate={{ skewX: [0, 24, 0] }}    // skew`,
+    definition: "Move an element along the X or Y axis.",
+    Demo: TR.TranslateDemo,
+    interactive: true,
+    code: `animate={{ x: [-20, 20] }}`,
+  },
+  {
+    id: "scale",
+    name: "Scale",
+    category: "Transforms",
+    definition: "Make an element bigger or smaller.",
+    Demo: TR.ScaleDemo,
+    interactive: true,
+    code: `animate={{ scale: [0.8, 1.25] }}`,
+  },
+  {
+    id: "rotate",
+    name: "Rotate",
+    category: "Transforms",
+    definition: "Spin an element around a point.",
+    Demo: TR.RotateDemo,
+    interactive: true,
+    code: `animate={{ rotate: [0, 180] }}`,
+  },
+  {
+    id: "skew",
+    name: "Skew",
+    category: "Transforms",
+    definition: "Slant an element along the X or Y axis, shearing it out of its rectangle.",
+    Demo: TR.SkewDemo,
+    interactive: true,
+    code: `animate={{ skewX: [-20, 20] }}`,
   },
   {
     id: "tilt-3d",
     name: "3D tilt",
     category: "Transforms",
     definition: "Rotate in 3D space (rotateX / rotateY) under a perspective to add depth.",
-    Demo: Transforms.Tilt3DDemo,
+    Demo: TR.Tilt3DDemo,
     interactive: true,
     code: `<div style={{ perspective: 600 }}>
-  <motion.div
-    style={{ transformStyle: "preserve-3d" }}
-    animate={{ rotateX, rotateY }}     // from pointer position
-    transition={{ type: "spring", stiffness: 200, damping: 20 }}
-  />
+  <motion.div style={{ transformStyle: "preserve-3d" }} animate={{ rotateX, rotateY }} />
 </div>`,
+  },
+  {
+    id: "perspective",
+    name: "Perspective",
+    category: "Transforms",
+    definition: "How strong the 3D effect looks — a lower value exaggerates depth.",
+    Demo: TR.PerspectiveDemo,
+    interactive: true,
+    code: `<div style={{ perspective: 250 }}>…</div>   // lower = more dramatic`,
+  },
+  {
+    id: "transform-origin",
+    name: "Transform origin",
+    category: "Transforms",
+    definition: "The anchor point a scale or rotation grows or spins from.",
+    Demo: TR.TransformOriginDemo,
+    interactive: true,
+    code: `style={{ transformOrigin: "top left" }}`,
+  },
+  {
+    id: "origin-aware",
+    name: "Origin-aware animation",
+    category: "Transforms",
+    definition: "Elements animate from their trigger rather than from their own center.",
+    Demo: TR.OriginAwareDemo,
+    interactive: true,
+    code: `style={{ transformOrigin: "top center" }}
+initial={{ scale: 0.6 }} animate={{ scale: 1 }}`,
   },
 
   // ── Transitions ───────────────────────────────────────────────
@@ -244,42 +395,101 @@ animate={{ skewX: [0, 24, 0] }}    // skew`,
     name: "Layout animation",
     category: "Transitions",
     definition: "When an element's size or position changes, it animates to the new spot instead of snapping.",
-    Demo: Transitions.LayoutDemo,
+    Demo: TN.LayoutDemo,
     interactive: true,
-    code: `// Just add the \`layout\` prop. Reorder the array and
-// Framer Motion animates each item to its new position.
-<motion.div layout transition={{ type: "spring", stiffness: 500, damping: 32 }} />`,
+    code: `<motion.div layout transition={{ type: "spring", stiffness: 500, damping: 32 }} />`,
   },
   {
     id: "accordion",
-    name: "Accordion",
+    name: "Accordion / Collapse",
     category: "Transitions",
     definition: "A section smoothly expands and collapses its height to show or hide content.",
-    Demo: Transitions.AccordionDemo,
+    Demo: TN.AccordionDemo,
     interactive: true,
-    code: `<AnimatePresence initial={false}>
-  {open && (
-    <motion.div
-      initial={{ height: 0, opacity: 0 }}
-      animate={{ height: "auto", opacity: 1 }}
-      exit={{ height: 0, opacity: 0 }}
-    />
-  )}
-</AnimatePresence>`,
+    code: `<motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} />`,
   },
   {
     id: "morph",
     name: "Morph",
     category: "Transitions",
-    definition: "One shape smoothly turns into another — like the Dynamic Island.",
-    Demo: Transitions.MorphDemo,
+    definition: "One shape smoothly turns into another shape, e.g. the Dynamic Island.",
+    Demo: TN.MorphDemo,
     interactive: true,
-    code: `<motion.button layout transition={{ type: "spring", stiffness: 400, damping: 30 }}>
-  <motion.span layout className="dot" />
-  <AnimatePresence>
-    {expanded && <motion.span animate={{ width: "auto", opacity: 1 }}>…</motion.span>}
-  </AnimatePresence>
-</motion.button>`,
+    code: `<motion.button layout transition={{ type: "spring", stiffness: 400, damping: 30 }} />`,
+  },
+  {
+    id: "shared-element",
+    name: "Shared element transition",
+    category: "Transitions",
+    definition: "An element travels and transforms from one position into another.",
+    Demo: TN.SharedElementDemo,
+    interactive: true,
+    code: `<motion.div layoutId={\`card-\${id}\`} />   // same layoutId in both states`,
+  },
+  {
+    id: "direction-aware",
+    name: "Direction-aware transition",
+    category: "Transitions",
+    definition: "Content slides one way going forward and the opposite way going back.",
+    Demo: TN.DirectionAwareDemo,
+    interactive: true,
+    code: `variants={{
+  enter: (d) => ({ x: d > 0 ? 160 : -160 }),
+  exit:  (d) => ({ x: d > 0 ? -160 : 160 }),
+}}`,
+  },
+
+  // ── Scroll ────────────────────────────────────────────────────
+  {
+    id: "scroll-reveal",
+    name: "Scroll reveal",
+    category: "Scroll",
+    definition: "Elements fade or slide into place as they enter the viewport.",
+    Demo: SC.ScrollRevealDemo,
+    interactive: true,
+    code: `<motion.div initial={{ opacity: 0, y: 24 }}
+  whileInView={{ opacity: 1, y: 0 }} viewport={{ amount: 0.6 }} />`,
+  },
+  {
+    id: "scroll-driven",
+    name: "Scroll-driven animation",
+    category: "Scroll",
+    definition: "An animation whose progress is tied directly to scroll position.",
+    Demo: SC.ScrollDrivenDemo,
+    interactive: true,
+    code: `const { scrollYProgress } = useScroll({ container });
+const width = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);`,
+  },
+  {
+    id: "parallax",
+    name: "Parallax",
+    category: "Scroll",
+    definition: "Background and foreground move at different speeds while scrolling, creating depth.",
+    Demo: SC.ParallaxDemo,
+    interactive: true,
+    code: `const bgY = useTransform(scrollYProgress, [0, 1], [0, 70]);
+const fgY = useTransform(scrollYProgress, [0, 1], [0, -30]);`,
+  },
+  {
+    id: "page-transition",
+    name: "Page transition",
+    category: "Scroll",
+    definition: "An animation that plays when navigating from one page or route to another.",
+    Demo: SC.PageTransitionDemo,
+    interactive: true,
+    code: `<AnimatePresence mode="popLayout" custom={dir}>
+  <motion.div key={page} variants={pageVariants} … />
+</AnimatePresence>`,
+  },
+  {
+    id: "view-transition",
+    name: "View transition",
+    category: "Scroll",
+    definition: "The browser morphs between two states or pages, connecting shared elements.",
+    Demo: SC.ViewTransitionDemo,
+    interactive: true,
+    code: `// shared layoutId morphs the card into the full detail view
+<motion.div layoutId="vt-card" />`,
   },
 
   // ── Gestures ──────────────────────────────────────────────────
@@ -288,79 +498,84 @@ animate={{ skewX: [0, 24, 0] }}    // skew`,
     name: "Hover",
     category: "Gestures",
     definition: "A visual change when the cursor moves over an element.",
-    Demo: Gestures.HoverDemo,
+    Demo: GE.HoverDemo,
     interactive: true,
-    code: `<motion.div
-  whileHover={{ scale: 1.08, boxShadow: "0 20px 40px -12px rgba(139,124,246,.6)" }}
-  transition={{ type: "spring", stiffness: 400, damping: 20 }}
-/>`,
+    code: `whileHover={{ scale: 1.08 }}`,
   },
   {
     id: "press",
     name: "Press / Tap",
     category: "Gestures",
     definition: "A subtle scale-down when an element is clicked, so it feels physical.",
-    Demo: Gestures.PressDemo,
+    Demo: GE.PressDemo,
     interactive: true,
-    code: `<motion.button
-  whileTap={{ scale: 0.92 }}
-  transition={{ type: "spring", stiffness: 600, damping: 18 }}
-/>`,
+    code: `whileTap={{ scale: 0.92 }}`,
+  },
+  {
+    id: "hold-to-confirm",
+    name: "Hold to confirm",
+    category: "Gestures",
+    definition: "A progress effect that fills up while the user holds a button.",
+    Demo: GE.HoldToConfirmDemo,
+    interactive: true,
+    code: `onPointerDown={() => animate(progress, 1, { duration: 1.2, onComplete })}
+onPointerUp={() => animate(progress, 0)}`,
   },
   {
     id: "drag",
     name: "Drag",
     category: "Gestures",
     definition: "Moving an element by grabbing it, with elastic constraints.",
-    Demo: Gestures.DragDemo,
+    Demo: GE.DragDemo,
     interactive: true,
-    code: `<motion.div
-  drag
-  dragConstraints={{ left: -90, right: 90, top: -50, bottom: 50 }}
-  dragElastic={0.3}
-  whileDrag={{ scale: 1.1 }}
-/>`,
+    code: `<motion.div drag dragConstraints={{ left: -90, right: 90 }} dragElastic={0.3} />`,
+  },
+  {
+    id: "drag-reorder",
+    name: "Drag to reorder",
+    category: "Gestures",
+    definition: "Dragging items in a list to rearrange them, while the others shift.",
+    Demo: GE.DragToReorderDemo,
+    interactive: true,
+    code: `<Reorder.Group axis="y" values={items} onReorder={setItems}>
+  {items.map((i) => <Reorder.Item key={i} value={i}>{i}</Reorder.Item>)}
+</Reorder.Group>`,
   },
   {
     id: "swipe-dismiss",
     name: "Swipe to dismiss",
     category: "Gestures",
     definition: "Dragging an element off-screen to close it, like a drawer or toast.",
-    Demo: Gestures.SwipeDismissDemo,
+    Demo: GE.SwipeDismissDemo,
     interactive: true,
-    code: `<motion.div
-  drag="x"
-  onDragEnd={(_, info) => {
-    if (Math.abs(info.offset.x) > 100) dismiss();
-  }}
-  exit={{ x: 300, opacity: 0 }}
-/>`,
+    code: `onDragEnd={(_, info) => { if (Math.abs(info.offset.x) > 100) dismiss() }}`,
+  },
+  {
+    id: "rubber-banding",
+    name: "Rubber-banding",
+    category: "Gestures",
+    definition: "Resistance and snap-back when you drag past a boundary (the iOS overscroll feel).",
+    Demo: GE.RubberBandingDemo,
+    interactive: true,
+    code: `<motion.div drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.85} />`,
   },
   {
     id: "shake",
-    name: "Shake",
+    name: "Shake / Wiggle",
     category: "Gestures",
     definition: "A quick side-to-side jitter signaling an error or rejected input.",
-    Demo: Gestures.ShakeDemo,
+    Demo: GE.ShakeDemo,
     interactive: true,
-    code: `controls.start({
-  x: [0, -10, 10, -8, 8, -4, 4, 0],
-  transition: { duration: 0.5 },
-});`,
+    code: `controls.start({ x: [0, -10, 10, -8, 8, -4, 4, 0], transition: { duration: 0.5 } })`,
   },
   {
     id: "ripple",
     name: "Ripple",
     category: "Gestures",
     definition: "A circle expanding from the point of a tap, confirming the press.",
-    Demo: Gestures.RippleDemo,
+    Demo: GE.RippleDemo,
     interactive: true,
-    code: `<motion.span
-  style={{ left: x, top: y }}
-  initial={{ width: 0, height: 0, opacity: 0.6 }}
-  animate={{ width: 220, height: 220, x: -110, y: -110, opacity: 0 }}
-  transition={{ duration: 0.6, ease: "easeOut" }}
-/>`,
+    code: `initial={{ width: 0, opacity: 0.6 }} animate={{ width: 220, opacity: 0 }}`,
   },
 
   // ── Ambient ───────────────────────────────────────────────────
@@ -369,69 +584,163 @@ animate={{ skewX: [0, 24, 0] }}    // skew`,
     name: "Marquee",
     category: "Ambient",
     definition: "Text or content that scrolls continuously in a loop.",
-    Demo: Ambient.MarqueeDemo,
-    code: `<motion.div
-  animate={{ x: ["0%", "-50%"] }}
-  transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
->
-  {[...items, ...items]}
-</motion.div>`,
+    Demo: AM.MarqueeDemo,
+    interactive: true,
+    code: `animate={{ x: ["0%", "-50%"] }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }}`,
+  },
+  {
+    id: "loop",
+    name: "Loop",
+    category: "Ambient",
+    definition: "An animation that repeats, a set number of times or infinitely.",
+    Demo: AM.LoopDemo,
+    interactive: true,
+    code: `transition={{ repeat: Infinity }}   // or repeat: 3`,
+  },
+  {
+    id: "alternate",
+    name: "Alternate (yoyo)",
+    category: "Ambient",
+    definition: "A loop that plays forward then reverses each iteration.",
+    Demo: AM.AlternateDemo,
+    interactive: true,
+    code: `transition={{ repeat: Infinity, repeatType: "reverse" }}`,
+  },
+  {
+    id: "orbit",
+    name: "Orbit",
+    category: "Ambient",
+    definition: "An element circling around another in a continuous path.",
+    Demo: AM.OrbitDemo,
+    interactive: true,
+    code: `// rotate a wrapper; the child sits off-center
+animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }}`,
   },
   {
     id: "pulse",
     name: "Pulse",
     category: "Ambient",
     definition: "A gentle repeating scale or opacity change to draw attention.",
-    Demo: Ambient.PulseDemo,
-    code: `<motion.div
-  animate={{ scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
-  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-/>`,
+    Demo: AM.PulseDemo,
+    interactive: true,
+    code: `animate={{ scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}`,
   },
   {
     id: "float",
     name: "Float",
     category: "Ambient",
     definition: "A gentle, continuous up-and-down drift that makes a static element feel alive.",
-    Demo: Ambient.FloatDemo,
-    code: `<motion.div
-  animate={{ y: [0, -12, 0] }}
-  transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-/>`,
+    Demo: AM.FloatDemo,
+    interactive: true,
+    code: `animate={{ y: [0, -12, 0] }} transition={{ duration: 2.4, repeat: Infinity }}`,
+  },
+  {
+    id: "idle",
+    name: "Idle animation",
+    category: "Ambient",
+    definition: "Subtle motion that plays while an element is just sitting there.",
+    Demo: AM.IdleDemo,
+    interactive: true,
+    code: `animate={{ scale: [1, 1.06, 1], rotate: [0, 3, -3, 0] }}`,
+  },
+
+  // ── Effects ───────────────────────────────────────────────────
+  {
+    id: "blur",
+    name: "Blur",
+    category: "Effects",
+    definition: "A blur filter used to soften an element or mask tiny imperfections.",
+    Demo: FX.BlurDemo,
+    interactive: true,
+    code: `animate={{ filter: ["blur(0px)", "blur(8px)", "blur(0px)"] }}`,
+  },
+  {
+    id: "clip-path",
+    name: "Clip-path",
+    category: "Effects",
+    definition: "Clipping an element to a shape, used for reveals, masks, and before/after sliders.",
+    Demo: FX.ClipPathDemo,
+    interactive: true,
+    code: `animate={{ clipPath: ["circle(20% at 50% 50%)", "circle(75% at 50% 50%)"] }}`,
+  },
+  {
+    id: "mask",
+    name: "Mask",
+    category: "Effects",
+    definition: "Revealing parts of an element using a shape or gradient — like clip-path, but with soft edges.",
+    Demo: FX.MaskDemo,
+    interactive: true,
+    code: `style={{ maskImage: "radial-gradient(circle, #000 40px, transparent 80px)" }}`,
+  },
+  {
+    id: "before-after",
+    name: "Before / after slider",
+    category: "Effects",
+    definition: "A draggable divider that wipes between two overlaid images to compare them.",
+    Demo: FX.BeforeAfterDemo,
+    interactive: true,
+    code: `const clip = useTransform(x, (v) => \`inset(0 \${W - v}px 0 0)\`);
+<motion.div style={{ clipPath: clip }} />`,
+  },
+  {
+    id: "line-drawing",
+    name: "Line drawing",
+    category: "Effects",
+    definition: "An SVG path that draws itself in, like an invisible pen tracing it.",
+    Demo: FX.LineDrawingDemo,
+    interactive: true,
+    code: `<motion.path initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} />`,
+  },
+  {
+    id: "text-morph",
+    name: "Text morph",
+    category: "Effects",
+    definition: "Text that animates character by character when it changes.",
+    Demo: FX.TextMorphDemo,
+    interactive: true,
+    code: `{word.split("").map((c, j) =>
+  <motion.span initial={{ opacity: 0, rotateX: -90 }} animate={{ opacity: 1, rotateX: 0 }}
+    transition={{ delay: j * 0.04 }}>{c}</motion.span>)}`,
   },
   {
     id: "typewriter",
     name: "Typewriter",
-    category: "Ambient",
+    category: "Effects",
     definition: "Text appearing one character at a time, as if being typed.",
-    Demo: Ambient.TypewriterDemo,
-    code: `// reveal one more character on a timer
-useEffect(() => {
-  const t = setTimeout(() => setN((c) => c + 1), 55);
-  return () => clearTimeout(t);
-}, [n]);
-
+    Demo: AM.TypewriterDemo,
+    interactive: true,
+    code: `useEffect(() => { const t = setTimeout(() => setN((c) => c + 1), 55); … }, [n]);
 return <p>{full.slice(0, n)}<Caret /></p>;`,
   },
   {
     id: "number-ticker",
     name: "Number ticker",
-    category: "Ambient",
-    definition: "Digits counting up to a value, using tabular (fixed-width) numerals.",
-    Demo: Ambient.NumberTickerDemo,
+    category: "Effects",
+    definition: "Digits rolling or counting up to a value.",
+    Demo: AM.NumberTickerDemo,
+    interactive: true,
     code: `const count = useMotionValue(0);
-animate(count, 2847, { duration: 2, ease: [0.16, 1, 0.3, 1] });
-// render with \`tabular-nums\` so digits don't shift`,
+animate(count, 2847, { duration: 2, ease: [0.16, 1, 0.3, 1] });`,
+  },
+  {
+    id: "tabular-numbers",
+    name: "Tabular numbers",
+    category: "Effects",
+    definition: "Fixed-width digits so numbers don't shift around as they change.",
+    Demo: FX.TabularNumbersDemo,
+    interactive: true,
+    code: `className="tabular-nums"   // font-variant-numeric: tabular-nums`,
   },
   {
     id: "skeleton",
-    name: "Skeleton shimmer",
-    category: "Ambient",
+    name: "Skeleton / Shimmer",
+    category: "Effects",
     definition: "A placeholder with a moving sheen shown while content loads.",
-    Demo: Ambient.SkeletonDemo,
-    code: `<div className="relative overflow-hidden bg-white/[0.06]">
+    Demo: AM.SkeletonDemo,
+    interactive: true,
+    code: `<div className="relative overflow-hidden bg-white/5">
   <div className="absolute inset-0 -translate-x-full animate-shimmer
-                  bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 </div>`,
   },
 ];

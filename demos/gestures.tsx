@@ -1,7 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
+import { useRef, useState } from "react";
+import {
+  animate,
+  AnimatePresence,
+  motion,
+  Reorder,
+  useAnimationControls,
+  useMotionValue,
+  useTransform,
+} from "framer-motion";
+import type { AnimationPlaybackControls } from "framer-motion";
 
 export function HoverDemo() {
   return (
@@ -116,5 +125,85 @@ export function RippleDemo() {
         ))}
       </AnimatePresence>
     </button>
+  );
+}
+
+export function HoldToConfirmDemo() {
+  const [done, setDone] = useState(false);
+  const progress = useMotionValue(0);
+  const width = useTransform(progress, (v) => `${v * 100}%`);
+  const ctrl = useRef<AnimationPlaybackControls | null>(null);
+
+  function start() {
+    setDone(false);
+    progress.set(0);
+    ctrl.current = animate(progress, 1, {
+      duration: 1.2,
+      ease: "linear",
+      onComplete: () => setDone(true),
+    });
+  }
+  function cancel() {
+    ctrl.current?.stop();
+    if (progress.get() < 1) animate(progress, 0, { duration: 0.25 });
+  }
+
+  return (
+    <button
+      onPointerDown={start}
+      onPointerUp={cancel}
+      onPointerLeave={cancel}
+      className="relative h-11 w-44 select-none overflow-hidden rounded-xl border border-white/10 bg-white/5 text-sm font-medium text-zinc-200"
+    >
+      <motion.span
+        className="absolute inset-y-0 left-0 bg-accent/30"
+        style={{ width }}
+      />
+      <span className="relative z-10">{done ? "Confirmed ✓" : "Hold to confirm"}</span>
+    </button>
+  );
+}
+
+export function DragToReorderDemo() {
+  const [items, setItems] = useState(["Inbox", "Drafts", "Sent", "Archive"]);
+  return (
+    <Reorder.Group
+      axis="y"
+      values={items}
+      onReorder={setItems}
+      className="flex w-44 flex-col gap-2"
+    >
+      {items.map((item) => (
+        <Reorder.Item
+          key={item}
+          value={item}
+          whileDrag={{ scale: 1.04, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" }}
+          className="flex cursor-grab items-center gap-2 rounded-lg border border-white/10 bg-[#161619] px-3 py-2 text-[13px] text-zinc-200 active:cursor-grabbing"
+        >
+          <span className="text-zinc-600">≡</span>
+          {item}
+        </Reorder.Item>
+      ))}
+    </Reorder.Group>
+  );
+}
+
+export function RubberBandingDemo() {
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="grid h-28 w-40 place-items-center overflow-hidden rounded-xl border border-white/10 bg-white/5">
+        <motion.div
+          drag="y"
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={0.85}
+          className="grid h-20 w-32 cursor-grab place-items-center rounded-lg bg-gradient-to-br from-accent to-accent-soft text-center font-mono text-[10px] text-white active:cursor-grabbing"
+        >
+          drag past
+          <br />
+          the edge
+        </motion.div>
+      </div>
+      <span className="font-mono text-[10px] text-zinc-600">resists, then snaps back</span>
+    </div>
   );
 }

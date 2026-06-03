@@ -86,3 +86,86 @@ export function MorphDemo() {
     </motion.button>
   );
 }
+
+const GALLERY = [
+  { id: "a", color: "from-accent to-accent-soft", title: "Aurora" },
+  { id: "b", color: "from-pink-500 to-rose-400", title: "Ember" },
+  { id: "c", color: "from-sky-500 to-cyan-400", title: "Tide" },
+];
+
+export function SharedElementDemo() {
+  const [active, setActive] = useState<string | null>(null);
+  const item = GALLERY.find((g) => g.id === active);
+  return (
+    <div className="relative grid h-full min-h-[160px] w-full place-items-center">
+      <div className="flex gap-3">
+        {GALLERY.map((g) => (
+          <motion.button
+            key={g.id}
+            layoutId={`card-${g.id}`}
+            onClick={() => setActive(g.id)}
+            className={`h-14 w-14 rounded-xl bg-gradient-to-br ${g.color}`}
+          >
+            <motion.span layoutId={`title-${g.id}`} className="sr-only">
+              {g.title}
+            </motion.span>
+          </motion.button>
+        ))}
+      </div>
+      <AnimatePresence>
+        {item && (
+          <motion.div
+            className="absolute inset-0 z-10 grid place-items-center bg-black/50 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setActive(null)}
+          >
+            <motion.div
+              layoutId={`card-${item.id}`}
+              className={`grid h-32 w-44 place-items-end rounded-2xl bg-gradient-to-br ${item.color} p-3`}
+            >
+              <motion.span layoutId={`title-${item.id}`} className="text-sm font-semibold text-white">
+                {item.title}
+              </motion.span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function DirectionAwareDemo() {
+  const [[page, dir], setPage] = useState<[number, number]>([0, 0]);
+  const pages = ["from-accent to-accent-soft", "from-pink-500 to-rose-400", "from-sky-500 to-cyan-400"];
+  const go = (d: number) => setPage(([p]) => [(p + d + pages.length) % pages.length, d]);
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="relative h-20 w-40 overflow-hidden rounded-xl border border-white/10">
+        <AnimatePresence mode="popLayout" custom={dir} initial={false}>
+          <motion.div
+            key={page}
+            custom={dir}
+            variants={{
+              enter: (d: number) => ({ x: d > 0 ? 160 : -160 }),
+              center: { x: 0 },
+              exit: (d: number) => ({ x: d > 0 ? -160 : 160 }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            className={`absolute inset-0 grid place-items-center bg-gradient-to-br ${pages[page]} text-lg font-bold text-white`}
+          >
+            {page + 1}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <div className="flex gap-2">
+        <button onClick={() => go(-1)} className="rounded-md bg-white/5 px-3 py-1 text-xs text-zinc-300 hover:bg-white/10">← Back</button>
+        <button onClick={() => go(1)} className="rounded-md bg-white/5 px-3 py-1 text-xs text-zinc-300 hover:bg-white/10">Next →</button>
+      </div>
+    </div>
+  );
+}
