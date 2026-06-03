@@ -207,3 +207,84 @@ export function RubberBandingDemo() {
     </div>
   );
 }
+
+export function TooltipDemo() {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="grid h-full min-h-[120px] place-items-center">
+      <div className="relative">
+        <button
+          onMouseEnter={() => setShow(true)}
+          onMouseLeave={() => setShow(false)}
+          onFocus={() => setShow(true)}
+          onBlur={() => setShow(false)}
+          className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm text-zinc-200"
+        >
+          Hover me
+        </button>
+        <AnimatePresence>
+          {show && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.8, y: 6 }}
+              transition={{ type: "spring", stiffness: 500, damping: 26 }}
+              style={{ transformOrigin: "bottom center" }}
+              className="absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-900 shadow-lg"
+            >
+              Saved to library
+              <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-zinc-100" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export function PullToRefreshDemo() {
+  const y = useMotionValue(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const pullOpacity = useTransform(y, [0, 50], [0, 1]);
+  const pullRotate = useTransform(y, [0, 90], [0, 320]);
+  return (
+    <div className="relative h-[160px] w-full max-w-[220px] overflow-hidden rounded-xl border border-white/10 bg-black/30">
+      <div className="pointer-events-none absolute inset-x-0 top-2 grid place-items-center">
+        {refreshing ? (
+          <motion.span
+            className="text-accent-soft"
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+          >
+            ⟳
+          </motion.span>
+        ) : (
+          <motion.span style={{ opacity: pullOpacity, rotate: pullRotate }} className="text-zinc-500">
+            ↓
+          </motion.span>
+        )}
+      </div>
+      <motion.div
+        drag="y"
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0.6, bottom: 0 }}
+        style={{ y }}
+        onDragEnd={(_, info) => {
+          if (info.offset.y > 70 && !refreshing) {
+            setRefreshing(true);
+            setTimeout(() => setRefreshing(false), 1300);
+          }
+        }}
+        className="relative space-y-2 p-3"
+      >
+        <p className="pb-1 font-mono text-[10px] text-zinc-600">pull down to refresh ↓</p>
+        {["Aanya", "Marcus", "Priya", "Tom", "Sofia"].map((n) => (
+          <div key={n} className="flex items-center gap-2 rounded-lg bg-white/5 p-2">
+            <div className="h-6 w-6 rounded-full bg-gradient-to-br from-accent to-accent-soft" />
+            <span className="text-[12px] text-zinc-300">{n}</span>
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+}

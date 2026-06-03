@@ -164,3 +164,86 @@ export function TabularNumbersDemo() {
     </div>
   );
 }
+
+const CONFETTI_COLORS = ["#8b7cf6", "#f472b6", "#34d399", "#fbbf24", "#38bdf8", "#fb7185"];
+
+export function ConfettiDemo() {
+  const [parts, setParts] = useState<{ id: number; x: number; y: number; rot: number; color: string }[]>([]);
+  function fire() {
+    const base = Math.floor(performance.now());
+    const batch = Array.from({ length: 22 }).map((_, i) => {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
+      const dist = 50 + Math.random() * 70;
+      return {
+        id: base + i,
+        x: Math.cos(angle) * dist,
+        y: Math.sin(angle) * dist,
+        rot: Math.random() * 540 - 270,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      };
+    });
+    setParts((p) => [...p, ...batch]);
+  }
+  return (
+    <div className="relative grid h-full min-h-[150px] w-full place-items-center">
+      <button
+        onClick={fire}
+        className="rounded-lg bg-gradient-to-br from-accent to-accent-soft px-5 py-2.5 text-sm font-semibold text-white active:scale-95"
+      >
+        Celebrate 🎉
+      </button>
+      <div className="pointer-events-none absolute left-1/2 top-1/2">
+        <AnimatePresence>
+          {parts.map((p) => (
+            <motion.span
+              key={p.id}
+              className="absolute h-2 w-1.5 rounded-[1px]"
+              style={{ backgroundColor: p.color }}
+              initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
+              animate={{ x: [0, p.x, p.x * 1.1], y: [0, p.y, p.y + 150], opacity: [1, 1, 0], rotate: p.rot }}
+              transition={{ duration: 1.1, ease: [0.2, 0.6, 0.4, 1], times: [0, 0.35, 1] }}
+              onAnimationComplete={() => setParts((cur) => cur.filter((x) => x.id !== p.id))}
+            />
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export function ProgressDemo() {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const c = animate(0, 100, {
+      duration: 2,
+      ease: [0.16, 1, 0.3, 1],
+      repeat: Infinity,
+      repeatDelay: 0.7,
+      onUpdate: (x) => setV(x),
+    });
+    return () => c.stop();
+  }, []);
+  return (
+    <div className="flex w-full max-w-[220px] flex-col gap-4">
+      <div>
+        <div className="mb-1 flex justify-between font-mono text-[9px] text-zinc-500">
+          <span>determinate</span>
+          <span className="tabular-nums">{Math.round(v)}%</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full bg-gradient-to-r from-accent to-accent-soft" style={{ width: `${v}%` }} />
+        </div>
+      </div>
+      <div>
+        <div className="mb-1 font-mono text-[9px] text-zinc-500">indeterminate</div>
+        <div className="relative h-1.5 overflow-hidden rounded-full bg-white/10">
+          <motion.div
+            className="absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-r from-accent to-accent-soft"
+            animate={{ left: ["-35%", "100%"] }}
+            transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

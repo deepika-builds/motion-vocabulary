@@ -9,6 +9,7 @@ import * as SC from "@/demos/scroll";
 import * as GE from "@/demos/gestures";
 import * as AM from "@/demos/ambient";
 import * as FX from "@/demos/effects";
+import * as PR from "@/demos/principles";
 
 export const CATEGORIES = [
   "Enter/Exit",
@@ -21,6 +22,7 @@ export const CATEGORIES = [
   "Gestures",
   "Ambient",
   "Polish & Effects",
+  "Principles",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
@@ -444,6 +446,16 @@ initial={{ scale: 0.6 }} animate={{ scale: 1 }}`,
     category: "Transitions",
     definition: "A change that keeps the user oriented by visually connecting before and after.",
   },
+  {
+    id: "carousel",
+    name: "Carousel / Slider",
+    category: "Transitions",
+    definition: "A horizontal pager that slides and snaps between slides, with dot indicators.",
+    Demo: TN.CarouselDemo,
+    interactive: true,
+    code: `<motion.div className="flex" animate={{ x: -index * slideWidth }}
+  transition={{ type: "spring", stiffness: 300, damping: 30 }} />`,
+  },
 
   // ── Scroll ────────────────────────────────────────────────────
   {
@@ -582,6 +594,29 @@ onPointerUp={() => animate(progress, 0)}`,
     Demo: GE.RippleDemo,
     interactive: true,
     code: `initial={{ width: 0, opacity: 0.6 }} animate={{ width: 220, opacity: 0 }}`,
+  },
+  {
+    id: "tooltip",
+    name: "Tooltip",
+    category: "Gestures",
+    definition: "A small label that fades and scales in from its anchor on hover or focus.",
+    Demo: GE.TooltipDemo,
+    interactive: true,
+    code: `<AnimatePresence>
+  {show && <motion.div style={{ transformOrigin: "bottom center" }}
+    initial={{ opacity: 0, scale: 0.8, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+    exit={{ opacity: 0, scale: 0.8 }} />}
+</AnimatePresence>`,
+  },
+  {
+    id: "pull-to-refresh",
+    name: "Pull to refresh",
+    category: "Gestures",
+    definition: "Drag a list down past the top to trigger a refresh, with a spinner that appears as you pull.",
+    Demo: GE.PullToRefreshDemo,
+    interactive: true,
+    code: `<motion.div drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0.6, bottom: 0 }}
+  onDragEnd={(_, info) => info.offset.y > 70 && refresh()} />`,
   },
 
   // ── Ambient ───────────────────────────────────────────────────
@@ -749,6 +784,61 @@ animate(count, 2847, { duration: 2, ease: [0.16, 1, 0.3, 1] });`,
     bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 </div>`,
   },
+  {
+    id: "confetti",
+    name: "Confetti / Particles",
+    category: "Polish & Effects",
+    definition: "A burst of particles that fly out and fall — a celebratory success moment.",
+    Demo: FX.ConfettiDemo,
+    interactive: true,
+    code: `particles.map((p) => (
+  <motion.span animate={{ x: [0, p.x], y: [0, p.y, p.y + 150], opacity: [1, 1, 0], rotate: p.rot }}
+    transition={{ duration: 1.1, times: [0, 0.35, 1] }} />
+))`,
+  },
+  {
+    id: "progress",
+    name: "Progress / Loader",
+    category: "Polish & Effects",
+    definition: "A determinate bar that fills toward a value, or an indeterminate sweep when the duration is unknown.",
+    Demo: FX.ProgressDemo,
+    interactive: true,
+    code: `// determinate: width = value%   ·   indeterminate: a segment sweeps
+<motion.div animate={{ left: ["-35%", "100%"] }} transition={{ repeat: Infinity }} />`,
+  },
+
+  // ── Principles ────────────────────────────────────────────────
+  {
+    id: "anticipation",
+    name: "Anticipation",
+    category: "Principles",
+    definition: "A small wind-up in the opposite direction before a move, hinting at what's about to happen.",
+    Demo: PR.AnticipationDemo,
+    interactive: true,
+    code: `animate={{ x: [0, -14, 150, 0] }}  // wind back, then launch
+transition={{ times: [0, 0.3, 0.62, 1] }}`,
+  },
+  {
+    id: "follow-through",
+    name: "Follow-through",
+    category: "Principles",
+    definition: "Looser parts keep moving and settle slightly after the main element stops.",
+    Demo: PR.FollowThroughDemo,
+    interactive: true,
+    code: `// body: stiff spring (stops crisply) · loose part: low damping (overshoots)
+<motion.div transition={{ type: "spring", stiffness: 500, damping: 30 }} />
+<motion.div transition={{ type: "spring", stiffness: 180, damping: 7 }} />`,
+  },
+  {
+    id: "squash-stretch",
+    name: "Squash & stretch",
+    category: "Principles",
+    definition: "Deforming an element as it moves to convey weight, speed, and flexibility.",
+    Demo: PR.SquashStretchDemo,
+    interactive: true,
+    code: `animate={{ y: [-64, 0, 0, -64], scaleX: [1, 1, 1.4, 1], scaleY: [1, 1, 0.6, 1] }}
+transition={{ times: [0, 0.45, 0.52, 1] }}`,
+  },
 ];
 
 export const GLOSSARY: { group: string; terms: { name: string; definition: string }[] }[] = [
@@ -767,9 +857,6 @@ export const GLOSSARY: { group: string; terms: { name: string; definition: strin
     group: "Principles",
     terms: [
       { name: "Purposeful animation", definition: "Motion should orient, give feedback, or show relationships — not just decorate." },
-      { name: "Anticipation", definition: "A small wind-up in the opposite direction before a move, hinting at what's coming." },
-      { name: "Follow-through", definition: "Parts of an element keep moving and settle slightly after the main motion stops." },
-      { name: "Squash & stretch", definition: "Deforming an element as it moves to convey weight, speed, and flexibility." },
       { name: "Perceived performance", definition: "The right animation makes an interface feel faster, even when it isn't." },
       { name: "Frequency of use", definition: "The more often a user sees an animation, the shorter and subtler it should be." },
       { name: "Spatial consistency", definition: "Animate so an element keeps its identity and position across states." },

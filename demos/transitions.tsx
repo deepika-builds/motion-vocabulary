@@ -169,3 +169,56 @@ export function DirectionAwareDemo() {
     </div>
   );
 }
+
+export function CarouselDemo() {
+  const slides = [
+    "from-violet-500 to-fuchsia-500",
+    "from-sky-500 to-cyan-400",
+    "from-rose-500 to-orange-400",
+    "from-emerald-500 to-teal-400",
+  ];
+  const [i, setI] = useState(0);
+  const W = 176;
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="relative overflow-hidden rounded-xl border border-white/10" style={{ width: W, height: 96 }}>
+        <motion.div
+          className="flex h-full"
+          animate={{ x: -i * W }}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        >
+          {slides.map((s, idx) => (
+            <div
+              key={idx}
+              className={`grid h-full shrink-0 place-items-center bg-gradient-to-br ${s} text-lg font-bold text-white`}
+              style={{ width: W }}
+            >
+              {idx + 1}
+            </div>
+          ))}
+        </motion.div>
+        <button
+          onClick={() => setI((v) => Math.max(0, v - 1))}
+          className="absolute left-1 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-xs text-white"
+        >
+          ‹
+        </button>
+        <button
+          onClick={() => setI((v) => Math.min(slides.length - 1, v + 1))}
+          className="absolute right-1 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-xs text-white"
+        >
+          ›
+        </button>
+      </div>
+      <div className="flex gap-1.5">
+        {slides.map((_, idx) => (
+          <button
+            key={idx}
+            onClick={() => setI(idx)}
+            className={`h-1.5 rounded-full transition-all ${i === idx ? "w-4 bg-accent" : "w-1.5 bg-white/20"}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
